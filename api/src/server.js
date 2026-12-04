@@ -4,13 +4,37 @@ import exerciseRoutes from "./routes/exerciseRoutes.js";
 import wgerRoutes from "./routes/wgerRoutes.js";        //wger import
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 import { connectDb } from "./db.js";
+import session from "express-session";
+import MongoStore from "connect-mongo";
+import mongoose from "mongoose";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+if (!process.env.SESSION_SECRET) {
+    console.error("SESSION_SECRET is not defined in the environment variables.");
+    process.exit(1);
+}
+
 await connectDb();
 
 app.use(express.json());
+app.use(
+        session({
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        store: MongoStore.create({
+            client: mongoose.connection.getClient(),
+            collectionName: "sessions",
+        }),
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+        },
+    })
+);
 
 app.get("/", (req, res) => {
     res.status(200).json({
