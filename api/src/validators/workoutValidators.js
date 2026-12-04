@@ -1,5 +1,4 @@
 const allowedFields = [
-    "userID",
     "name",
     "description",
     "date",
@@ -27,16 +26,6 @@ export function validateWorkout(body) {
                 message: "Field is not supported",
             });
         }
-    }
-
-    if (
-        body.userID !== undefined &&
-        (typeof body.userID !== "string" || body.userID.trim() === "")
-    ) {
-        errors.push({
-            field: "userID",
-            message: "User ID is required and must not be empty",
-        });
     }
 
     if (
@@ -128,13 +117,6 @@ export function validateWorkoutUpdate(body) {
         errors.push({
             field: "body",
             message: "At least one field must be provided",
-        });
-    }
-
-    if (body.userID !== undefined) {
-        errors.push({
-            field: "userID",
-            message: "User ID cannot be changed",
         });
     }
 
