@@ -7,6 +7,7 @@ import { connectDb } from "./db.js";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import mongoose from "mongoose";
+import { authRouter } from "./routes/authRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -45,7 +46,7 @@ app.get("/", (req, res) => {
 app.use("/api/workouts", workoutRoutes);
 app.use("/api/exercises", exerciseRoutes);
 app.use("/api/wger", wgerRoutes)    //external API route
-
+app.use("/api/auth", authRouter)
 app.use(notFoundHandler);
 app.use(errorHandler);
 

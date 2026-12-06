@@ -59,3 +59,9 @@
 ### Judd Torres
 - Created scripts folder for seed.js, modified package.json to enable npm run seed command (#7)
 - Completed instructions to set MONGODB_URI, how to run seed, and list which quiery parameters that endpoint accepts (#8)
+
+## M5
+
+### Mohamed Salad
+- Made user model with passwords limited to atleast 8 characters and at most 72 bytes (#1)
+- Made auth endpoints to `/api/auth` to register, login, logout and me with returns a signed in user or 401. Same error code for wrong email or password
