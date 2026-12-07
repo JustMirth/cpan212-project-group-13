@@ -65,3 +65,9 @@
 ### Mohamed Salad
 - Made user model with passwords limited to atleast 8 characters and at most 72 bytes (#1)
 - Made auth endpoints to `/api/auth` to register, login, logout and me with returns a signed in user or 401. Same error code for wrong email or password
+
+
+### Mitchell Callaghan
+- Created Sessions that regenerate on Login and won't start without Session_secret. (#3)
+- Created Ownership and Admin Roles for Workouts (#5)
+-Setup FrontEnd Authority, requiring a user to either be the owner or an Admin to edit/delete a workout. (#6)
