@@ -148,7 +148,10 @@ export async function updateWorkout(req, res) {
         });
     }
 
-    if (!workout.userID || workout.userID.toString() !== req.session.userId) {
+    const isOwner = workout.userID?.toString() === req.session.userId;
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
         return res.status(403).json({
             error: {
                 message: "You are not authorized to update this workout",
