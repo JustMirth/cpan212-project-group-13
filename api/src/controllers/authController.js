@@ -7,6 +7,7 @@ function safeUser(user) {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
+    role: user.role,
   };
 }
 export async function register(req, res, next) {
@@ -77,7 +78,7 @@ export async function login(req, res) {
             }
         })
     }
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.toLowerCase() }).select("+passwordHash");
     if (!user) {
         return res.status(401).json({
             error: {

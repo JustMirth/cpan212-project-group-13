@@ -148,7 +148,7 @@ export async function updateWorkout(req, res) {
         });
     }
 
-    if (workout.userID.toString() !== req.session.userId) {
+    if (!workout.userID || workout.userID.toString() !== req.session.userId) {
         return res.status(403).json({
             error: {
                 message: "You are not authorized to update this workout",
@@ -165,18 +165,21 @@ export async function updateWorkout(req, res) {
 }
 
 export async function deleteWorkout(req, res) {
-    const workout = await Workout.findByIdAndDelete(req.params.id);
+    const workout = await Workout.findById(req.params.id);
 
     if (!workout) {
         return res.status(404).json({
-            error: { 
-                message: "Workout not found", 
+            error: {
+                message: "Workout not found",
                 details: null
             },
         });
     }
 
-    if (workout.userID.toString() !== req.session.userId) {
+    const isOwner = workout.userID?.toString() === req.session.userId;
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
         return res.status(403).json({
             error: {
                 message: "You are not authorized to delete this workout",
