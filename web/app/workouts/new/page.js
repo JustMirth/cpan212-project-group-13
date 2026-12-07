@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {useRouter} from "next/navigation"
 
 
@@ -13,6 +13,27 @@ export default function NewWorkoutPage() {
     const [errors, setErrors] = useState({})
     const [submitting, setSubmitting] = useState(false)
     const [message, setMessage]= useState("")
+
+    const [authChecked, setAuthChecked] = useState(false);
+
+    useEffect(() => {
+        async function checkAuth() {
+            try {
+                const response = await fetch("/api/auth/me");
+
+                if (!response.ok) {
+                    router.replace("/login");
+                    return;
+                }
+
+                setAuthChecked(true);
+            } catch {
+                router.replace("/login");
+        }
+    }
+
+        checkAuth();
+    }, [router]);
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -29,7 +50,6 @@ export default function NewWorkoutPage() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    userID: form.get("userID"),
                     name: form.get("name"),
                     description: form.get("description"),
                     date: form.get("date"),
@@ -64,6 +84,9 @@ export default function NewWorkoutPage() {
     }
 
 
+    if (!authChecked) {
+        return <p>Checking authentication...</p>;
+    }
 
     return (
         <main>
@@ -74,12 +97,6 @@ export default function NewWorkoutPage() {
             {/* <br></br>INSERT THE NEW FORM HERE<br></br> */}
             {message && <p role="alert">{message}</p>}
             <form onSubmit={handleSubmit} noValidate>
-
-                <div>
-                    <label htmlFor="userID">User ID</label>
-                    <input id="userID" name="userID" defaultValue="001"/>
-                    {errors.userID && <p>{errors.userID}</p>}
-                </div>
 
                 <div>
                      <label htmlFor="name">Workout Name</label>

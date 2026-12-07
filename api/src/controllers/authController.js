@@ -1,8 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { User } from '../models/userModel.js';
-import { SESSION_COOKIE_NAME } from '../session.js'; // TODO someone make this | session related imports aren't done yet as someone needs to do #3
-import { endUserSession, startUserSession } from '../utils/session.js'; // TODO same as above
-
+import { SESSION_COOKIE_NAME } from '../session.js';
+import { endUserSession, startUserSession } from '../utils/session.js';
 function safeUser(user) {
   return {
     id: user._id.toString(),
@@ -105,6 +104,22 @@ export async function logout(req, res) {
     res.clearCookie(SESSION_COOKIE_NAME);
     res.status(204).end();
 }
-export function me(req, res) {
-    res.json({ user: req.user });
+
+export async function me(req, res, next) {
+    try {
+        const user = await User.findById(req.session.userId);
+
+        if (!user) {
+            return res.status(401).json({
+                error: {
+                    message: "Authentication required",
+                    details: null,
+                },
+            });
+        }
+
+        res.json({ user: safeUser(user) });
+    } catch (error) {
+        next(error);
+    }
 }
