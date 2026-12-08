@@ -8,8 +8,10 @@ import session from "express-session";
 import MongoStore from "connect-mongo";
 import mongoose from "mongoose";
 import { authRouter } from "./routes/authRoutes.js";
+import helmet from "helmet";
 
 const app = express();
+app.use(helmet());
 const PORT = process.env.PORT || 4000;
 
 if (!process.env.SESSION_SECRET) {
