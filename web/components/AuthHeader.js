@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function AuthHeader() {
     const router = useRouter();
+    const pathname = usePathname();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -26,7 +27,7 @@ export default function AuthHeader() {
         }
 
         getUser();
-    }, []);
+    }, [pathname]);
 
     async function handleLogout() {
         try {
