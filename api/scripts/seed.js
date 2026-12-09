@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 import { connectDb } from '../src/db.js';
+import bcrypt from 'bcryptjs';
+
+import { User } from '../src/models/userModel.js';
 import Exercise from '../src/models/exerciseModel.js';
 import Workout from '../src/models/workoutModel.js';
 
@@ -35,13 +38,45 @@ const workoutNames = [
 ]
 
 const statuses = ['planned', 'completed', 'cancelled']
+
+//sample data
+const seedUsers = [
+    {
+        
+        name: 'workout owner',
+        email: 'owner@example.com',
+        password: 'fakeownerpassword',
+    },
+    {
+        name: 'other User',
+        email: 'other@example.com',
+        password: 'fakeotherpassword',
+    },
+];
 await connectDb();
 
 try {
+    
     //start from clean collections to avoid duplicates
     await Workout.deleteMany({});
     await Exercise.deleteMany({});
+    await User.deleteMany({});
 
+    const users = await User.insertMany(
+
+        await Promise.all(
+            seedUsers.map(async ({ name, email, password }) =>({
+
+                name,
+                email,
+                passwordHash: await bcrypt.hash(password, 12),
+            }))
+        )
+    )
+
+    const userIdsByEmail = new Map(
+        users.map((user) => [user.email, user._id])
+    )
     // create exercises first
     const exercises = await Exercise.insertMany(seedExercises);
 
@@ -53,7 +88,8 @@ try {
 
         seedWorkouts.push({
 
-            userID: '001',
+            userID: userIdsByEmail.get('owner@example.com'),
+
             name: `${workoutNames[index % workoutNames.length]} Workout ${index + 1}`,
             description: 'sample workout added by seed script',
             date: new Date(Date.UTC(2026, 0, index + 1)),
