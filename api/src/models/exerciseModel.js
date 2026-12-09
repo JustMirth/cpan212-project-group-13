@@ -12,6 +12,12 @@ const exerciseSchema = new mongoose.Schema(
                 message: 'Wger ID must be an integer',
             },
         },
+        userID: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: [true, 'User ID is required'],
+            immutable: true,
+        },
         name: {
             type: String,
             required: [true, 'Exercise name is required'],
