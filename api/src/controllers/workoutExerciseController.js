@@ -15,6 +15,10 @@ async function findWorkout(workoutID) {
     return await Workout.findById(workoutID);
 }
 
+function isWorkoutOwner(workout, userId) {
+    return workout.userID.toString() === userId;
+}
+
 function findExercise(workout, workoutExerciseID) {
     return workout.exercises.id(workoutExerciseID);
 }
@@ -78,6 +82,15 @@ export async function addWorkoutExercise(req, res) {
         });
     }
 
+    if (!isWorkoutOwner(workout, req.session.userId)) {
+        return res.status(403).json({
+            error: {
+                message: "You are not authorized to modify this workout",
+                details: null
+            },
+        });
+    }
+
     const {wgerID, sets }= req.body;
     const masterExercise = await Exercise.findOne({ wgerID });
 
@@ -129,6 +142,15 @@ export async function updateWorkoutExercise(req, res) {
         });
     }
 
+    if (!isWorkoutOwner(workout, req.session.userId)) {
+        return res.status(403).json({
+            error: {
+                message: "You are not authorized to modify this workout",
+                details: null
+            },
+        });
+    }
+
     const workoutExercise = findExercise(workout, req.params.workoutExerciseID);
 
     if (!workoutExercise) {
@@ -164,6 +186,15 @@ export async function deleteWorkoutExercise(req, res) {
         return res.status(404).json({
             error: {
                 message: "Exercise not found in workout",
+                details: null
+            },
+        });
+    }
+
+    if (!isWorkoutOwner(workout, req.session.userId)) {
+        return res.status(403).json({
+            error: {
+                message: "You are not authorized to modify this workout",
                 details: null
             },
         });

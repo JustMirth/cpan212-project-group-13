@@ -59,3 +59,21 @@
 ### Judd Torres
 - Created scripts folder for seed.js, modified package.json to enable npm run seed command (#7)
 - Completed instructions to set MONGODB_URI, how to run seed, and list which quiery parameters that endpoint accepts (#8)
+
+## M5
+
+### Mohamed Salad
+- Made user model with passwords limited to atleast 8 characters and at most 72 bytes (#1)
+- Made auth endpoints to `/api/auth` to register, login, logout and me with returns a signed in user or 401. Same error code for wrong email or password
+
+
+### Mitchell Callaghan
+- Created Sessions that regenerate on Login and won't start without Session_secret. (#3)
+- Created Ownership and Admin Roles for Workouts (#5)
+-Setup FrontEnd Authority, requiring a user to either be the owner or an Admin to edit/delete a workout. (#6)
+
+### Judd Torres
+- installed and implemented helmet() (#7)
+- added rate limiting to register and login routes, and tested 429 when limit is passed (#8)
+- confirmed keys, strings, passwords, etc. are not accesible throughout repo (#9)
+- completed curl tests successfuly, adding auth requests, and updating new setup instructions and enviromental variables (#10)

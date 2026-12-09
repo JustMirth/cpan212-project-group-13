@@ -3,6 +3,7 @@ import DeleteWorkoutButton from "@/components/DeleteWorkoutButton";
 import NotificationMessage from "@/components/NotificationMessage";
 import WorkoutFilters from "@/components/WorkoutFilters";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Loading from "./loading";
 
 export default async function WorkoutPages({ searchParams }) {
@@ -13,14 +14,33 @@ export default async function WorkoutPages({ searchParams }) {
     const page = params.page ?? "1";
     const limit = params.limit ?? "10";
 
-    let currentPage
-    let totalPages
+    let currentPage;
+    let totalPages;
     let workouts;
-    // const delay = (ms) => new Promise(resolve=>setTimeout(resolve,ms))
-    // uncomment to use fake delay
+    let user = null;
+
+    const cookieStore = await cookies();
+    const cookieHeader = cookieStore.toString();
+
+    // Retrieve the signed-in user.
     try {
-        // await delay(2000)
-        // uncomment to use fake delay
+        const authResponse = await fetch(
+            `${process.env.API_URL}/api/auth/me`,
+            {
+                headers: { cookie: cookieHeader },
+                cache: "no-store",
+            }
+        );
+
+        if (authResponse.ok) {
+            const authData = await authResponse.json();
+            user = authData.user;
+        }
+    } catch {
+        user = null;
+    }
+
+    try {
         const response = await fetch(
             `${process.env.API_URL}/api/workouts?${new URLSearchParams({
                 ...(status && { status }),
@@ -28,7 +48,10 @@ export default async function WorkoutPages({ searchParams }) {
                 page,
                 limit,
             })}`,
-            { cache: "no-store" }
+            {
+                headers: { cookie: cookieHeader },
+                cache: "no-store",
+            }
         );
 
         if (!response.ok) {
@@ -40,7 +63,7 @@ export default async function WorkoutPages({ searchParams }) {
 
         currentPage = data.page;
         totalPages = data.pages;
-    } catch (error) {
+    } catch {
         throw new Error("Unable to load workouts. Please try again later.");
     }
 
@@ -50,6 +73,7 @@ export default async function WorkoutPages({ searchParams }) {
             <h1>My Workouts</h1>
 
             <Link href="/workouts/new">Create new Workout</Link>
+
             <WorkoutFilters
                 status={status}
                 sort={sort}
@@ -60,18 +84,33 @@ export default async function WorkoutPages({ searchParams }) {
                 <p>No workouts found. Create your first workout!</p>
             ) : (
                 <section>
-                    <Suspense fallback={<Loading/>}>
+                    <Suspense fallback={<Loading />}>
+                        {workouts.map((workout) => {
+                            const canDelete = user && (
+                                workout.userID?.toString() === user.id ||
+                                user.role === "admin"
+                            );
 
-                    {workouts.map((workout) => (
-                        <article key={workout._id}>
-                            <h2>{workout.name}</h2>
-                            <p>{workout.description}</p>
-                            <p>Date: {workout.date}</p>
-                            <p>Status: {workout.status}</p>
-                            <Link href={`/workouts/${workout._id}`}>View Workout</Link>
-                            <DeleteWorkoutButton workoutID={workout._id} workoutName={workout.name} />
-                        </article>
-                    ))}
+                            return (
+                                <article key={workout._id}>
+                                    <h2>{workout.name}</h2>
+                                    <p>{workout.description}</p>
+                                    <p>Date: {workout.date}</p>
+                                    <p>Status: {workout.status}</p>
+
+                                    <Link href={`/workouts/${workout._id}`}>
+                                        View Workout
+                                    </Link>
+
+                                    {canDelete && (
+                                        <DeleteWorkoutButton
+                                            workoutID={workout._id}
+                                            workoutName={workout.name}
+                                        />
+                                    )}
+                                </article>
+                            );
+                        })}
                     </Suspense>
 
                     <nav aria-label="Workout pagination">
@@ -84,26 +123,28 @@ export default async function WorkoutPages({ searchParams }) {
                                 href={`/workouts?${new URLSearchParams({
                                     ...(status && { status }),
                                     sort,
-                                    page: String(currentPage -1),
+                                    page: String(currentPage - 1),
                                     limit,
                                 })}`}
-                            > Previous 
+                            >
+                                Previous
                             </Link>
-                            )}
+                        )}
 
-                            {" "}
+                        {" "}
 
-                            {currentPage < totalPages && (
-                                <Link
-                                    href={`/workouts?${new URLSearchParams({
-                                        ...(status && { status }),
-                                        sort,
-                                        page: String(currentPage + 1),
-                                        limit,
-                                    })}`}
-                                > Next
-                                </Link>
-                            )}
+                        {currentPage < totalPages && (
+                            <Link
+                                href={`/workouts?${new URLSearchParams({
+                                    ...(status && { status }),
+                                    sort,
+                                    page: String(currentPage + 1),
+                                    limit,
+                                })}`}
+                            >
+                                Next
+                            </Link>
+                        )}
                     </nav>
                 </section>
             )}

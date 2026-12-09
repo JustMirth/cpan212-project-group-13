@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 import { NotificationProvider } from "@/components/NotificationContext";
+import AuthHeader from "@/components/AuthHeader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,14 +23,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         <NotificationProvider>
-          <header>
-            <h1>WorkoutApp</h1>
-
-          <nav>
-            <Link href="/workouts">Workouts</Link>
-            <Link href="/workouts/new">Create New Workout</Link>
-          </nav>
-        </header>
+          <AuthHeader />
 
           <main>{children}</main>
         </NotificationProvider>

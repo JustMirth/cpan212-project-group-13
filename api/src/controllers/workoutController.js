@@ -122,7 +122,10 @@ export async function createWorkout(req, res) {
         return sendValidationErrors(res, errors);
     }
 
-    const workout = await Workout.create(req.body);
+    const workout = await Workout.create({
+        ...req.body,
+        userID: req.session.userId,
+    });
 
     res.status(201).json(workout);
 }
@@ -134,38 +137,61 @@ export async function updateWorkout(req, res) {
         return sendValidationErrors(res, errors);
     }
     
-    const workout = await Workout.findByIdAndUpdate(
-        req.params.id,
-        req.body,
-        { 
-            returnDocument: 'after',
-            runValidators: true
-        }
-    );
+    const workout = await Workout.findById(req.params.id);
 
     if (!workout) {
         return res.status(404).json({
-            error: { 
-                message: "Workout not found", 
+            error: {
+                message: "Workout not found",
                 details: null
             },
         });
     }
+
+    const isOwner = workout.userID?.toString() === req.session.userId;
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+        return res.status(403).json({
+            error: {
+                message: "You are not authorized to update this workout",
+                details: null
+            },
+        });
+    }
+
+    Object.assign(workout, req.body);
+
+    await workout.save();
 
     res.status(200).json(workout);
 }
 
 export async function deleteWorkout(req, res) {
-    const workout = await Workout.findByIdAndDelete(req.params.id);
+    const workout = await Workout.findById(req.params.id);
 
     if (!workout) {
         return res.status(404).json({
-            error: { 
-                message: "Workout not found", 
+            error: {
+                message: "Workout not found",
                 details: null
             },
         });
     }
+
+    const isOwner = workout.userID?.toString() === req.session.userId;
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+        return res.status(403).json({
+            error: {
+                message: "You are not authorized to delete this workout",
+                details: null
+            },
+        });
+    }
+
+    await workout.deleteOne();
 
     res.status(204).send();
 }

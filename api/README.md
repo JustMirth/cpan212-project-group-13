@@ -1,11 +1,17 @@
 ## How to run API, environment variables, table of endpoints
-API requires no key; just the default installations:
+API requires no key; just the default installations.From project root directory:
+cd api
 npm install
+cp .env.example .env
+(edit api/.env according to your unique MongoDB string and generate random values for SESSION_SECRET)
 npm run dev
 
-so far for environment variables:
+environment variables (as of M5):
 Method          Path                    What
 PORT            4000                    Default port used
+MONGODB_URI     connection string       mongodb://127.0.0.1:27017/workoutsDB
+SESSION_SECRET  cookie session          replace_this_with_a_random_secret
+NODE_ENV        cookie security         development
 
 API Endpoints
 Workouts
@@ -148,8 +154,56 @@ would return a 502
 changing abortSignal.timeout() to lesser than API response time
 would return a 504
 
-$ curl -i http://localhost:4000/api/wger/exercises/what
+ $ curl -i http://localhost:4000/api/wger/exercises/what
 
 would return a 404 Not Found
+
+## M5 auth requests
+
+register user:
+  curl -i -c jar.txt -b jar.txt \
+  -X POST http://localhost:4000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"testuser","email":"testuser@example.com","password":"test12345"}'
+
+  201 Created
+
+check user:
+  curl -i -b jar.txt http://localhost:4000/api/auth/me
+  200 OK
+
+log out user:
+  curl -i -c jar.txt -b jar.txt \
+  -X POST http://localhost:4000/api/auth/logout
+  204 NO CONTENT
+
+log in as sample user (workout owner)
+  curl -i -c owner-jar.txt -b owner-jar.txt \
+  -X POST http://localhost:4000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"owner@example.com","password":"fakeownerpassword"}'
+  Returns 200 OK
+  
+check user after logout:
+  curl -i -b jar.txt http://localhost:4000/api/auth/me
+  401
+
+list workouts as owner:
+  curl -i -b owner-jar.txt http://localhost:4000/api/workouts
+
+log in as the other sample user
+  curl -i -c other-jar.txt -b other-jar.txt \
+  -X POST http://localhost:4000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"other@example.com","password":"fakeotherpassword"}'
+  200 OK
+
+
+delete workout of a different user:
+  curl -i -b other-jar.txt \
+  -X DELETE http://localhost:4000/api/workouts/PASTE_WORKOUT_ID_HERE
+  403 FORBIDDEN
+
+
 
 

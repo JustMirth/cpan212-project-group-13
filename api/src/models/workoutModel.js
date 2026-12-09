@@ -43,9 +43,9 @@ const workoutExerciseSchema = new mongoose.Schema(
 const workoutSchema = new mongoose.Schema(
     {
         userID: {
-            type: String,
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
             required: [true, 'User ID is required'],
-            trim: true,
             immutable: true,
         },
         name: {
@@ -71,7 +71,7 @@ const workoutSchema = new mongoose.Schema(
             required: [true, 'Workout status is required'],
             enum: {
                 values: ['planned', 'completed', 'cancelled'],
-                message: 'Status must be either planned, completed, or skipped',
+                message: 'Status must be either planned, completed, or cancelled',
             },
         },
         exercises: {
