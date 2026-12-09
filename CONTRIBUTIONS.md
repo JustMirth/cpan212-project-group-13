@@ -71,3 +71,9 @@
 - Created Sessions that regenerate on Login and won't start without Session_secret. (#3)
 - Created Ownership and Admin Roles for Workouts (#5)
 -Setup FrontEnd Authority, requiring a user to either be the owner or an Admin to edit/delete a workout. (#6)
+
+### Judd Torres
+- installed and implemented helmet() (#7)
+- added rate limiting to register and login routes, and tested 429 when limit is passed (#8)
+- confirmed keys, strings, passwords, etc. are not accesible throughout repo (#9)
+- completed curl tests successfuly, adding auth requests, and updating new setup instructions and enviromental variables (#10)
