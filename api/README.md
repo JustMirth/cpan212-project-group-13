@@ -1,11 +1,17 @@
 ## How to run API, environment variables, table of endpoints
-API requires no key; just the default installations:
+API requires no key; just the default installations.From project root directory:
+cd api
 npm install
+cp .env.example .env
+(edit api/.env according to your unique MongoDB string and generate random values for SESSION_SECRET)
 npm run dev
 
-so far for environment variables:
+environment variables (as of M5):
 Method          Path                    What
 PORT            4000                    Default port used
+MONGODB_URI     connection string       mongodb://127.0.0.1:27017/workoutsDB
+SESSION_SECRET  cookie session          replace_this_with_a_random_secret
+NODE_ENV        cookie security         development
 
 API Endpoints
 Workouts
