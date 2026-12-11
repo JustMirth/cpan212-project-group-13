@@ -54,7 +54,7 @@ export default function AuthHeader() {
             <nav>
                 {loading ? null : user ? (
                     <>
-                        <Link href="/workouts">My Workouts</Link>
+                        <Link href="/workouts">Workouts</Link>
                         <Link href="/workouts/new">Create New Workout</Link>
                         <span>Welcome, {user.name}</span>
                         <button onClick={handleLogout}>Logout</button>

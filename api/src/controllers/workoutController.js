@@ -10,7 +10,7 @@ function sendValidationErrors(res, errors) {
     });
 }
 
-export async function getWorkouts(req, res) {
+async function listWorkouts(req, res, userID = null) {
     const errors =[];
     const allowedStatuses = ["planned", "completed", "cancelled"];
     const allowedSorts = [
@@ -76,6 +76,10 @@ export async function getWorkouts(req, res) {
         filter.status = status;
     }
 
+    if (userID) {
+        filter.userID = userID;
+    }
+
     const sortField = sort.startsWith("-") ? sort.substring(1) : sort;
     const sortDirection = sort.startsWith("-") ? -1 : 1;
 
@@ -98,6 +102,14 @@ export async function getWorkouts(req, res) {
         limit: pageLimit,
         pages: Math.ceil(total / pageLimit),
     })
+}
+
+export async function getWorkouts(req, res) {
+    return listWorkouts(req, res);
+}
+
+export async function getMyWorkouts(req, res) {
+    return listWorkouts(req, res, req.session.userId);
 }
 
 export async function getWorkoutByID(req, res) {

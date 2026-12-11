@@ -2,24 +2,31 @@
 
 import { useRouter } from "next/navigation";
 
-export default function WorkoutFilters({ status, sort, limit }) {
+export default function WorkoutFilters({ status, sort, limit, prefix = "" }) {
     const router = useRouter();
+
+    const statusKey = prefix ? `${prefix}Status` : "status";
+    const sortKey = prefix ? `${prefix}Sort` : "sort";
+    const pageKey = prefix ? `${prefix}Page` : "page";
+    const limitKey = prefix ? `${prefix}Limit` : "limit";
 
     function handleSubmit(event) {
         event.preventDefault();
 
         const form = new FormData(event.currentTarget);
 
-        const params = new URLSearchParams({
-            sort: form.get("sort"),
-            page: "1",
-            limit,
-        });
+        const params = new URLSearchParams(window.location.search);
+
+        params.set(sortKey, form.get("sort"));
+        params.set(pageKey, "1");
+        params.set(limitKey, limit);
 
         const selectedStatus = form.get("status");
 
         if (selectedStatus) {
-            params.set("status", selectedStatus);
+            params.set(statusKey, selectedStatus);
+        } else {
+            params.delete(statusKey);
         }
 
         router.push(`/workouts?${params.toString()}`);
@@ -27,16 +34,24 @@ export default function WorkoutFilters({ status, sort, limit }) {
 
     return (
         <form onSubmit={handleSubmit}>
-            <label htmlFor="status">Filter by Status: </label>
-            <select id="status" name="status" defaultValue={status}>
+            <label htmlFor={`${prefix}status`}>Filter by Status:</label>
+            <select
+                id={`${prefix}status`}
+                name="status"
+                defaultValue={status}
+            >
                 <option value="">All statuses</option>
                 <option value="planned">Planned</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
             </select>
 
-            <label htmlFor="sort">Sort by: </label>
-            <select id="sort" name="sort" defaultValue={sort}>
+            <label htmlFor={`${prefix}sort`}>Sort by:</label>
+            <select
+                id={`${prefix}sort`}
+                name="sort"
+                defaultValue={sort}
+            >
                 <option value="date">Date (Oldest First)</option>
                 <option value="-date">Date (Newest First)</option>
                 <option value="name">Name (A-Z)</option>
