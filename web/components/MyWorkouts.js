@@ -67,13 +67,14 @@ export default async function MyWorkouts({ searchParams, user }) {
                         const canManage =
                             user &&
                             (
-                                workout.userID?.toString() === user.id ||
+                                workout.userID?._id?.toString() === user.id ||
                                 user.role === "admin"
                             );
 
                         return (
                             <article key={workout._id}>
                                 <h3>{workout.name}</h3>
+                                <p>Created by: {workout.userID?.email ?? "Unknown"}</p>
                                 <p>{workout.description}</p>
                                 <p>Date: {workout.date}</p>
                                 <p>Status: {workout.status}</p>

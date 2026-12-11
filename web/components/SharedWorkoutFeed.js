@@ -1,6 +1,8 @@
 import Link from "next/link";
 import DeleteWorkoutButton from "@/components/DeleteWorkoutButton";
 import WorkoutFilters from "@/components/WorkoutFilters";
+import { cookies } from "next/headers";
+import CommunityEmails from "@/components/CommunityEmails";
 
 export default async function SharedWorkoutFeed({ searchParams, user }) {
     const params = await searchParams;
@@ -20,10 +22,13 @@ export default async function SharedWorkoutFeed({ searchParams, user }) {
         limit,
     });
 
+    const cookieStore = await cookies();
+    const cookieHeader = cookieStore.toString();
+
     try {
         const response = await fetch(
-            `${process.env.API_URL}/api/workouts?${query}`,
-            { cache: "no-store" }
+            `${process.env.API_URL}/api/workouts/community?${query}`,
+            { cache: "no-store", headers: { cookie: cookieHeader } }
         );
 
         if (!response.ok) {
@@ -35,15 +40,18 @@ export default async function SharedWorkoutFeed({ searchParams, user }) {
         workouts = data.items;
         currentPage = data.page;
         totalPages = data.pages;
-    } catch {
+    } catch(error) {
+        console.error("Community feed error:", error);
         throw new Error("Unable to load the community feed. Please try again later.");
     }
 
     return (
         <section>
             <h2>Community Workout Feed</h2>
-            <p>Discover workouts shared by the community.</p>
+            <p>Discover workouts shared by emails you've selected!</p>
 
+            <CommunityEmails />
+            
             <WorkoutFilters
                 status={status}
                 sort={sort}
@@ -66,6 +74,7 @@ export default async function SharedWorkoutFeed({ searchParams, user }) {
                         return (
                             <article key={workout._id}>
                                 <h3>{workout.name}</h3>
+                                <p>Created by: {workout.userID?.email ?? "Unknown"}</p>
                                 <p>{workout.description}</p>
                                 <p>Date: {workout.date}</p>
                                 <p>Status: {workout.status}</p>

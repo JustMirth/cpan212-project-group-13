@@ -21,6 +21,10 @@ const userSchema = new mongoose.Schema(
       maxlength: [254, 'Email must be 254 characters or fewer'],
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email must look like name@example.com'],
     },
+    communityEmails: {
+      type: [String],
+      default: [],
+    },
     role: {
     type: String,
     enum: ["user", "admin"],
