@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import NotificationMessage from "@/components/NotificationMessage";
 import MyWorkouts from "@/components/MyWorkouts";
 import SharedWorkoutFeed from "@/components/SharedWorkoutFeed";
+import { redirect } from "next/navigation";
 
 export default async function WorkoutPages({ searchParams }) {
     const params = await searchParams;
@@ -26,6 +27,10 @@ export default async function WorkoutPages({ searchParams }) {
         }
     } catch {
         user = null;
+    }
+
+    if (!user) {
+        redirect("/login");
     }
 
     return (
