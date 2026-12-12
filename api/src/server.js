@@ -9,6 +9,7 @@ import MongoStore from "connect-mongo";
 import mongoose from "mongoose";
 import { authRouter } from "./routes/authRoutes.js";
 import helmet from "helmet";
+import communityRoutes from "./routes/communityRoutes.js";
 
 const app = express();
 app.use(helmet());
@@ -49,6 +50,7 @@ app.use("/api/workouts", workoutRoutes);
 app.use("/api/exercises", exerciseRoutes);
 app.use("/api/wger", wgerRoutes)    //external API route
 app.use("/api/auth", authRouter)
+app.use("/api/community", communityRoutes)
 app.use(notFoundHandler);
 app.use(errorHandler);
 

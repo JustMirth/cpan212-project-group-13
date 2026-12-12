@@ -1,5 +1,7 @@
 import Workout from "../models/workoutModel.js";
 import {validateWorkout, validateWorkoutUpdate} from "../validators/workoutValidators.js";
+import { User } from "../models/userModel.js";
+import mongoose from "mongoose";
 
 function sendValidationErrors(res, errors) {
     return res.status(400).json({
@@ -10,7 +12,7 @@ function sendValidationErrors(res, errors) {
     });
 }
 
-export async function getWorkouts(req, res) {
+async function listWorkouts(req, res, userID = null, userIDs = null) {
     const errors =[];
     const allowedStatuses = ["planned", "completed", "cancelled"];
     const allowedSorts = [
@@ -70,10 +72,30 @@ export async function getWorkouts(req, res) {
     const pageLimit = Number(limit);
     const skip = (currentPage - 1) * pageLimit;
 
+    if (userIDs && userIDs.length === 0) {
+    return res.status(200).json({
+        items: [],
+        total: 0,
+        page: currentPage,
+        limit: pageLimit,
+        pages: 0,
+        });
+    }
+
     const filter = {}
 
     if (status) {
         filter.status = status;
+    }
+
+    if (userID) {
+        filter.userID = userID;
+    }
+
+    if (userIDs) {
+        filter.userID = mongoose.trusted({
+            $in: userIDs,
+        });
     }
 
     const sortField = sort.startsWith("-") ? sort.substring(1) : sort;
@@ -85,6 +107,7 @@ export async function getWorkouts(req, res) {
 
     const [workouts, total] = await Promise.all([
         Workout.find(filter)
+            .populate("userID", "email")
             .sort(sortOptions)
             .skip(skip)
             .limit(pageLimit),
@@ -98,6 +121,30 @@ export async function getWorkouts(req, res) {
         limit: pageLimit,
         pages: Math.ceil(total / pageLimit),
     })
+}
+
+export async function getWorkouts(req, res) {
+    return listWorkouts(req, res);
+}
+
+export async function getMyWorkouts(req, res) {
+    return listWorkouts(req, res, req.session.userId);
+}
+
+export async function getCommunityWorkouts(req, res) {
+    if (req.user.communityEmails.length === 0) {
+        return listWorkouts(req, res, null, []);
+    }
+
+    const users = await User.find({
+        email: mongoose.trusted({
+            $in: req.user.communityEmails,
+        }),
+    }).select("_id");
+
+    const userIDs = users.map((user) => user._id);
+
+    return listWorkouts(req, res, null, userIDs);
 }
 
 export async function getWorkoutByID(req, res) {
