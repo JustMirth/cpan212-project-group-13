@@ -2,6 +2,8 @@ import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import {
     getWorkouts,
+    getMyWorkouts,
+    getCommunityWorkouts,
     getWorkoutByID,
     createWorkout,
     updateWorkout,
@@ -18,6 +20,8 @@ import {
 const router = Router();
 
 router.get("/", getWorkouts);
+router.get("/mine", requireAuth, getMyWorkouts);
+router.get("/community", requireAuth, getCommunityWorkouts);
 router.get("/:id", getWorkoutByID);
 router.post("/", requireAuth, createWorkout);
 router.put("/:id", requireAuth, updateWorkout);
