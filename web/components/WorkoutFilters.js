@@ -1,35 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
-export default function WorkoutFilters({ status, sort, limit, prefix = "" }) {
-    const router = useRouter();
-
-    const statusKey = prefix ? `${prefix}Status` : "status";
-    const sortKey = prefix ? `${prefix}Sort` : "sort";
-    const pageKey = prefix ? `${prefix}Page` : "page";
-    const limitKey = prefix ? `${prefix}Limit` : "limit";
-
+export default function WorkoutFilters({
+    status,
+    sort,
+    limit,
+    prefix = "",
+    onApply,
+}) {
     function handleSubmit(event) {
         event.preventDefault();
 
         const form = new FormData(event.currentTarget);
 
-        const params = new URLSearchParams(window.location.search);
-
-        params.set(sortKey, form.get("sort"));
-        params.set(pageKey, "1");
-        params.set(limitKey, limit);
-
-        const selectedStatus = form.get("status");
-
-        if (selectedStatus) {
-            params.set(statusKey, selectedStatus);
-        } else {
-            params.delete(statusKey);
-        }
-
-        router.push(`/workouts?${params.toString()}`);
+        onApply({
+            status: form.get("status"),
+            sort: form.get("sort"),
+            limit,
+        });
     }
 
     return (

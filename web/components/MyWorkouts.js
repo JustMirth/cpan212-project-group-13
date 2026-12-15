@@ -1,50 +1,77 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import DeleteWorkoutButton from "@/components/DeleteWorkoutButton";
 import WorkoutFilters from "@/components/WorkoutFilters";
-import { cookies } from "next/headers";
 
-export default async function MyWorkouts({ searchParams, user }) {
-    const params = await searchParams;
+export default function MyWorkouts({ user }) {
+    const [status, setStatus] = useState("");
+    const [sort, setSort] = useState("date");
+    const [page, setPage] = useState(1);
+    const [limit] = useState("10");
+    const [workouts, setWorkouts] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const status = params.status ?? "";
-    const sort = params.sort ?? "date";
-    const page = params.page ?? "1";
-    const limit = params.limit ?? "10";
+    useEffect(() => {
+        let cancelled = false;
 
-    let workouts;
-    let currentPage;
-    let totalPages;
+        async function loadWorkouts() {
+            setLoading(true);
+            setError("");
 
-    const cookieStore = await cookies();
-    const cookieHeader = cookieStore.toString();
+            const query = new URLSearchParams({
+                ...(status && { status }),
+                sort,
+                page: String(page),
+                limit,
+            });
 
-    const query = new URLSearchParams({
-        ...(status && { status }),
-        sort,
-        page,
-        limit,
-    });
+            try {
+                const response = await fetch(
+                    `/api/workouts/mine?${query}`,
+                    {
+                        credentials: "include",
+                        cache: "no-store",
+                    }
+                );
 
-    try {
-        const response = await fetch(
-            `${process.env.API_URL}/api/workouts/mine?${query}`,
-            {
-                headers: { cookie: cookieHeader },
-                cache: "no-store",
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve your workouts.");
+                }
+
+                const data = await response.json();
+
+                if (!cancelled) {
+                    setWorkouts(data.items);
+                    setCurrentPage(data.page);
+                    setTotalPages(data.pages);
+                }
+            } catch {
+                if (!cancelled) {
+                    setError("Unable to load your workouts. Please try again later.");
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to retrieve your workouts.");
         }
 
-        const data = await response.json();
+        loadWorkouts();
 
-        workouts = data.items;
-        currentPage = data.page;
-        totalPages = data.pages;
-    } catch {
-        throw new Error("Unable to load your workouts. Please try again later.");
+        return () => {
+            cancelled = true;
+        };
+    }, [status, sort, page, limit]);
+
+    function applyFilters(filters) {
+        setStatus(filters.status);
+        setSort(filters.sort);
+        setPage(1);
     }
 
     return (
@@ -57,9 +84,14 @@ export default async function MyWorkouts({ searchParams, user }) {
                 status={status}
                 sort={sort}
                 limit={limit}
+                onApply={applyFilters}
             />
 
-            {workouts.length === 0 ? (
+            {loading ? (
+                <p>Loading your workouts...</p>
+            ) : error ? (
+                <p role="alert">{error}</p>
+            ) : workouts.length === 0 ? (
                 <p>No workouts yet. Create your first workout!</p>
             ) : (
                 <>
@@ -102,41 +134,21 @@ export default async function MyWorkouts({ searchParams, user }) {
                     <nav aria-label="My workout pagination">
                         <p>Page {currentPage} of {totalPages}</p>
 
-                        {currentPage > 1 && (
-                            <Link
-                                href={`/workouts?${new URLSearchParams({
-                                   ...(status && { status }),
-                                    sort,
-                                    page: String(currentPage - 1),
-                                    limit,
-                                    ...(params.feedStatus && { feedStatus: params.feedStatus }),
-                                    ...(params.feedSort && { feedSort: params.feedSort }),
-                                    ...(params.feedPage && { feedPage: params.feedPage }),
-                                    ...(params.feedLimit && { feedLimit: params.feedLimit }),
-                                })}`}
-                            >
-                                Previous
-                            </Link>
-                        )}
+                        <button
+                            type="button"
+                            disabled={currentPage <= 1}
+                            onClick={() => setPage(currentPage - 1)}
+                        >
+                            Previous
+                        </button>
 
-                        {" "}
-
-                        {currentPage < totalPages && (
-                            <Link
-                                href={`/workouts?${new URLSearchParams({
-                                    ...(status && { status }),
-                                    sort,
-                                    page: String(currentPage - 1),
-                                    limit,
-                                    ...(params.feedStatus && { feedStatus: params.feedStatus }),
-                                    ...(params.feedSort && { feedSort: params.feedSort }),
-                                    ...(params.feedPage && { feedPage: params.feedPage }),
-                                    ...(params.feedLimit && { feedLimit: params.feedLimit }),
-                                })}`}
-                            >
-                                Next
-                            </Link>
-                        )}
+                        <button
+                            type="button"
+                            disabled={currentPage >= totalPages}
+                            onClick={() => setPage(currentPage + 1)}
+                        >
+                            Next
+                        </button>
                     </nav>
                 </>
             )}

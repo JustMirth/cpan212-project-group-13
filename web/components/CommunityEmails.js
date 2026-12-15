@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
-export default function CommunityEmails() {
+export default function CommunityEmails({ onEmailsChange }) {
     const [emails, setEmails] = useState([]);
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
-    const router = useRouter();
 
     async function loadEmails() {
         try {
@@ -52,7 +50,7 @@ export default function CommunityEmails() {
             }
 
             setEmails(data.emails);
-            router.refresh();
+            onEmailsChange(data.emails);
             setEmail("");
         } catch (err) {
             setError(err.message);
@@ -75,7 +73,7 @@ export default function CommunityEmails() {
             }
 
             setEmails(data.emails);
-            router.refresh();
+            onEmailsChange(data.emails);
         } catch (err) {
             setError(err.message);
         }

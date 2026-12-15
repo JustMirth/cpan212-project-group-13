@@ -1,12 +1,10 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import NotificationMessage from "@/components/NotificationMessage";
 import MyWorkouts from "@/components/MyWorkouts";
 import SharedWorkoutFeed from "@/components/SharedWorkoutFeed";
-import { redirect } from "next/navigation";
 
-export default async function WorkoutPages({ searchParams }) {
-    const params = await searchParams;
-
+export default async function WorkoutPages() {
     let user = null;
 
     const cookieStore = await cookies();
@@ -23,8 +21,6 @@ export default async function WorkoutPages({ searchParams }) {
             }
         );
 
-        console.log("AUTH STATUS:", authResponse.status);
-
         if (authResponse.ok) {
             const authData = await authResponse.json();
             user = authData.user;
@@ -40,16 +36,13 @@ export default async function WorkoutPages({ searchParams }) {
     return (
         <main>
             <NotificationMessage />
-
             <h1>Workouts</h1>
-
             <div className="workout-feeds">
                 <section className="workout-feed">
-                    <MyWorkouts searchParams={params} user={user} />
+                    <MyWorkouts user={user} />
                 </section>
-
                 <section className="workout-feed">
-                    <SharedWorkoutFeed searchParams={params} user={user} />
+                    <SharedWorkoutFeed user={user} />
                 </section>
             </div>
         </main>

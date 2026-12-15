@@ -1,48 +1,79 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import DeleteWorkoutButton from "@/components/DeleteWorkoutButton";
 import WorkoutFilters from "@/components/WorkoutFilters";
-import { cookies } from "next/headers";
 import CommunityEmails from "@/components/CommunityEmails";
 
-export default async function SharedWorkoutFeed({ searchParams, user }) {
-    const params = await searchParams;
-    const status = params.feedStatus ?? "";
-    const sort = params.feedSort ?? "-createdAt";
-    const page = params.feedPage ?? "1";
-    const limit = params.feedLimit ?? "10";
+export default function SharedWorkoutFeed({ user }) {
+    const [status, setStatus] = useState("");
+    const [sort, setSort] = useState("-createdAt");
+    const [page, setPage] = useState(1);
+    const [limit] = useState("10");
+    const [workouts, setWorkouts] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [emailVersion, setEmailVersion] = useState(0);
 
-    let workouts;
-    let currentPage;
-    let totalPages;
+    useEffect(() => {
+        let cancelled = false;
 
-    const query = new URLSearchParams({
-        ...(status && { status }),
-        sort,
-        page,
-        limit,
-    });
+        async function loadWorkouts() {
+            setLoading(true);
+            setError("");
 
-    const cookieStore = await cookies();
-    const cookieHeader = cookieStore.toString();
+            const query = new URLSearchParams({
+                ...(status && { status }),
+                sort,
+                page: String(page),
+                limit,
+            });
 
-    try {
-        const response = await fetch(
-            `${process.env.API_URL}/api/workouts/community?${query}`,
-            { cache: "no-store", headers: { cookie: cookieHeader } }
-        );
+            try {
+                const response = await fetch(
+                    `/api/workouts/community?${query}`,
+                    {
+                        credentials: "include",
+                        cache: "no-store",
+                    }
+                );
 
-        if (!response.ok) {
-            throw new Error("Failed to retrieve shared workouts.");
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve shared workouts.");
+                }
+
+                const data = await response.json();
+
+                if (!cancelled) {
+                    setWorkouts(data.items);
+                    setCurrentPage(data.page);
+                    setTotalPages(data.pages);
+                }
+            } catch {
+                if (!cancelled) {
+                    setError("Unable to load the community feed. Please try again later.");
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
         }
 
-        const data = await response.json();
+        loadWorkouts();
 
-        workouts = data.items;
-        currentPage = data.page;
-        totalPages = data.pages;
-    } catch(error) {
-        console.error("Community feed error:", error);
-        throw new Error("Unable to load the community feed. Please try again later.");
+        return () => {
+            cancelled = true;
+        };
+    }, [status, sort, page, limit, emailVersion]);
+
+    function applyFilters(filters) {
+        setStatus(filters.status);
+        setSort(filters.sort);
+        setPage(1);
     }
 
     return (
@@ -50,23 +81,29 @@ export default async function SharedWorkoutFeed({ searchParams, user }) {
             <h2>Community Workout Feed</h2>
             <p>Discover workouts shared by emails you've selected!</p>
 
-            <CommunityEmails />
-            
+            <CommunityEmails 
+                onEmailsChange={() => setEmailVersion((version) => version + 1)}/>
+
             <WorkoutFilters
                 status={status}
                 sort={sort}
                 limit={limit}
                 prefix="feed"
+                onApply={applyFilters}
             />
 
-            {workouts.length === 0 ? (
+            {loading ? (
+                <p>Loading community workouts...</p>
+            ) : error ? (
+                <p role="alert">{error}</p>
+            ) : workouts.length === 0 ? (
                 <p>No shared workouts yet.</p>
             ) : (
                 <>
                     {workouts.map((workout) => {
                         const isOwner =
                             user &&
-                            workout.userID?.toString() === user.id;
+                            workout.userID?._id?.toString() === user.id;
 
                         const canManage =
                             isOwner || user?.role === "admin";
@@ -104,41 +141,21 @@ export default async function SharedWorkoutFeed({ searchParams, user }) {
                     <nav aria-label="Community feed pagination">
                         <p>Page {currentPage} of {totalPages}</p>
 
-                        {currentPage > 1 && (
-                            <Link
-                                href={`/workouts?${new URLSearchParams({
-                                    ...(params.status && { status: params.status }),
-                                    ...(params.sort && { sort: params.sort }),
-                                    ...(params.page && { page: params.page }),
-                                    ...(params.limit && { limit: params.limit }),
-                                    ...(status && { feedStatus: status }),
-                                    feedSort: sort,
-                                    feedPage: String(currentPage - 1),
-                                    feedLimit: limit,
-                                })}`}
-                            >
-                                Previous
-                            </Link>
-                        )}
+                        <button
+                            type="button"
+                            disabled={currentPage <= 1}
+                            onClick={() => setPage(currentPage - 1)}
+                        >
+                            Previous
+                        </button>
 
-                        {" "}
-
-                        {currentPage < totalPages && (
-                            <Link
-                                href={`/workouts?${new URLSearchParams({
-                                    ...(params.status && { status: params.status }),
-                                    ...(params.sort && { sort: params.sort }),
-                                    ...(params.page && { page: params.page }),
-                                    ...(params.limit && { limit: params.limit }),
-                                    ...(status && { feedStatus: status }),
-                                    feedSort: sort,
-                                    feedPage: String(currentPage + 1),
-                                    feedLimit: limit,
-                                })}`}
-                            >
-                                Next
-                            </Link>
-                        )}
+                        <button
+                            type="button"
+                            disabled={currentPage >= totalPages}
+                            onClick={() => setPage(currentPage + 1)}
+                        >
+                            Next
+                        </button>
                     </nav>
                 </>
             )}
