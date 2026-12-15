@@ -19,7 +19,10 @@ export default function NewWorkoutPage() {
     useEffect(() => {
         async function checkAuth() {
             try {
-                const response = await fetch("/api/auth/me");
+                const response = await fetch("/api/auth/me", {
+                    credentials: "include",
+                    cache: "no-store"
+});
 
                 if (!response.ok) {
                     router.replace("/login");
@@ -46,7 +49,9 @@ export default function NewWorkoutPage() {
 
         try {
             const response = await fetch("/api/workouts", {
-                method: "POST", headers: {
+                method: "POST", 
+                credentials: "include",
+                headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({

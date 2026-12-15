@@ -8,7 +8,9 @@ export default async function WorkoutDetailPage({ params }) {
     const { id } = await params;
 
     const cookieStore = await cookies();
-    const cookieHeader = cookieStore.toString();
+        const cookieHeader = cookieStore.getAll()
+        .map(cookie => `${cookie.name}=${cookie.value}`)
+        .join("; ");
 
     let response;
 

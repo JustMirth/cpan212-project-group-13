@@ -7,7 +7,9 @@ export default async function EditWorkoutPage({ params }) {
     const { id } = await params;
 
     const cookieStore = await cookies();
-    const cookieHeader = cookieStore.toString();
+    const cookieHeader = cookieStore.getAll()
+        .map(cookie => `${cookie.name}=${cookie.value}`)
+        .join("; ");
 
     let authResponse;
 
