@@ -83,3 +83,6 @@
 ### Mitchell Callaghan
 - Re-did UI/Styling of Site (and for mobile) (#11)
 - Added new feature of second workout feed where you can add other users workouts to view
+
+### Mohamed Salad
+API on render with `app.set('trust proxy', 1)`, Database on Atlas using `0.0.0.0/0`, Web on Vercel and entire thing works (#1-4)
