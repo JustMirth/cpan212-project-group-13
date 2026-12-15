@@ -13,6 +13,7 @@ import communityRoutes from "./routes/communityRoutes.js";
 
 const app = express();
 app.use(helmet());
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 4000;
 
 if (!process.env.SESSION_SECRET) {
@@ -40,6 +41,14 @@ app.use(
     })
 );
 
+app.get("/api/health", (req, res) => {
+    const database = mongoose.STATES[mongoose.connection.readyState]
+    const healthy = (database === 'connected');
+    res.status(healthy ? 200 : 503).json({
+        status: healthy ? 'ok' : 'unavailable',
+        database
+    });
+});
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "Welcome to the Workout API", 
@@ -54,6 +63,15 @@ app.use("/api/community", communityRoutes)
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
 });
+function shutDown(){
+    console.log('Shutting down...')
+    server.close(async () => {
+        await mongoose.connection.close()
+        process.exit(0)
+    })
+}
+process.on('SIGTERM', shutDown)
+process.on('SIGINT', shutDown)
