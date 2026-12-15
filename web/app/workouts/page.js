@@ -10,7 +10,9 @@ export default async function WorkoutPages({ searchParams }) {
     let user = null;
 
     const cookieStore = await cookies();
-    const cookieHeader = cookieStore.toString();
+    const cookieHeader = cookieStore.getAll()
+        .map(cookie => `${cookie.name}=${cookie.value}`)
+        .join("; ");
 
     try {
         const authResponse = await fetch(
