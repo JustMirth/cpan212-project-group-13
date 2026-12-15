@@ -21,6 +21,8 @@ export default async function WorkoutPages({ searchParams }) {
             }
         );
 
+        console.log("AUTH STATUS:", authResponse.status);
+
         if (authResponse.ok) {
             const authData = await authResponse.json();
             user = authData.user;
