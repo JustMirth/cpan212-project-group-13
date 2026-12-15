@@ -45,7 +45,7 @@ export async function register(req, res, next) {
     try {
         await user.save()
     } catch (error) {
-        if (error.code = DUPLICATE_KEY) {
+        if (error.code == 11000) {
             return res.status(409).json({
                 error: {
                     message: "An account with this email already exists",
