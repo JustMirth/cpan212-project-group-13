@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import DeleteWorkoutButton from "@/components/DeleteWorkoutButton";
 import NotificationMessage from "@/components/NotificationMessage";
+import AddExerciseForm from "@/components/AddExerciseForm";
+import EditExerciseForm from "@/components/EditExerciseForm";
 
 export default async function WorkoutDetailPage({ params }) {
     const { id } = await params;
@@ -88,11 +90,24 @@ export default async function WorkoutDetailPage({ params }) {
                                     </li>
                                 ))}
                             </ul>
+
+                            {user && workout.userID?.toString() === user.id && (
+                                <EditExerciseForm
+                                    workoutID={workout._id}
+                                    workoutExercise={exercise}
+                                />
+                            )}
+                            
                         </li>
                     ))}
                 </ul>
             )}
 
+            {user && workout.userID?.toString() === user.id && (
+                <AddExerciseForm workoutID={workout._id} />
+            )}
+
+            
             <h2>Notes</h2>
             <p>{workout.notes || "No notes available"}</p>
 

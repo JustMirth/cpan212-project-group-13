@@ -86,3 +86,8 @@
 
 ### Mohamed Salad
 API on render with `app.set('trust proxy', 1)`, Database on Atlas using `0.0.0.0/0`, Web on Vercel and entire thing works (#1-4)
+
+### Judd Torres
+- Implemented adding, editing, and removing exercise forms (long overdue)
+- Validated test account (#5)
+- Updated overall documentation of ROOT READDME with M6 requirements (#6)
