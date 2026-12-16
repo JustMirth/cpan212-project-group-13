@@ -106,3 +106,6 @@ https://www.youtube.com/watch?v=rJ54Vc5OWPI
     | `sort` | choose the sort field and direction | `date`, `-date`, `name`, `-name`, `createdAt`, `-createdAt` |
     | `page` | choose which page to display | positive integer; defaults to `1` |
     | `limit` | choose how many workouts per page | Positive integer up to `50`; defaults to `10` |
+
+# M6 Unlisted Full Site Walkthrough
+- https://youtu.be/snDI3B1_vXM
